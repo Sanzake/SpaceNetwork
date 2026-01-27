@@ -5,7 +5,7 @@ from SpaceNetwork.space_network_lib import SpaceNetwork, Packet, TemporalInterfe
     LinkTerminatedError, OutOfRangeError
 from errors import BrokenConnectionError
 
-my_base = SpaceNetwork(level=3)
+my_base = SpaceNetwork(level=4)
 
 sat1 = Satellite("Sat1", 100)
 sat2 = Satellite("Sat2", 200)
