@@ -4,7 +4,7 @@ from SpaceNetwork.errors import BrokenConnectionError
 from SpaceNetwork.space_network_lib import TemporalInterferenceError, DataCorruptedError, LinkTerminatedError, \
     OutOfRangeError, SpaceNetwork
 
-network = SpaceNetwork(level=4)
+network = SpaceNetwork(level=5)
 
 
 def attempt_transmission(packet):
