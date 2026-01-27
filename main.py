@@ -1,41 +1,16 @@
-import time
-
-from SpaceNetwork.classes import Satellite
-from SpaceNetwork.space_network_lib import SpaceNetwork, Packet, TemporalInterferenceError, DataCorruptedError, \
-    LinkTerminatedError, OutOfRangeError
+from SpaceNetwork.classes import Satellite, RelayPacket, Planet
+from SpaceNetwork.functions import attempt_transmission
+from SpaceNetwork.space_network_lib import Packet
 from errors import BrokenConnectionError
 
-my_base = SpaceNetwork(level=4)
-
+earth = Planet("Earth", 0)
 sat1 = Satellite("Sat1", 100)
 sat2 = Satellite("Sat2", 200)
 
-msg = Packet("hello Sat2", sat1, sat2)
-
-
-def attempt_transmission(packet):
-    while True:
-        try:
-            my_base.send(packet)
-            return
-
-        except TemporalInterferenceError:
-            print("Interference, waiting...")
-            time.sleep(2)
-
-        except DataCorruptedError:
-            print("Data corrupted, retrying...")
-
-        except LinkTerminatedError:
-            print("Link lost")
-            raise BrokenConnectionError
-
-        except OutOfRangeError:
-            print("Target out of range")
-            raise BrokenConnectionError
-
+p_final = Packet("Hello from Earth!!", sat1, sat2)
+p_earth_to_sat1 = RelayPacket(p_final, earth, sat1)
 
 try:
-    attempt_transmission(msg)
+    attempt_transmission(p_earth_to_sat1)
 except BrokenConnectionError:
     print("Transmission failed")

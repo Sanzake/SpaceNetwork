@@ -1,4 +1,5 @@
-from SpaceNetwork.main import attempt_transmission
+from SpaceNetwork.errors import BrokenConnectionError
+from SpaceNetwork.functions import attempt_transmission
 from SpaceNetwork.space_network_lib import SpaceEntity, Packet
 
 
@@ -9,9 +10,20 @@ class Satellite(SpaceEntity):
     def receive_signal(self, packet):
         if isinstance(packet, RelayPacket):
             print(f"Unwrapping and forwarding to {packet.data.receiver}")
-            attempt_transmission(packet)
+            try:
+                attempt_transmission(packet.data)
+            except BrokenConnectionError:
+                print("Transmission failed")
         else:
             print(f"Final destination reached: {packet.data}")
+
+
+class Planet(SpaceEntity):
+    def __init__(self, name, distance_from_earth):
+        super().__init__(name, distance_from_earth)
+
+    def receive_signal(self, packet: Packet):
+        pass
 
 
 class RelayPacket(Packet):
