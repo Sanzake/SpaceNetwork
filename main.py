@@ -1,4 +1,4 @@
-from SpaceNetwork.classes import Satellite, RelayPacket, Planet
+from SpaceNetwork.classes import Satellite, Planet
 from SpaceNetwork.functions import smart_send_packet
 from SpaceNetwork.space_network_lib import Packet
 from SpaceNetwork.errors import BrokenConnectionError
