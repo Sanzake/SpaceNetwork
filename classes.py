@@ -1,3 +1,4 @@
+from SpaceNetwork.main import attempt_transmission
 from SpaceNetwork.space_network_lib import SpaceEntity, Packet
 
 
@@ -8,8 +9,9 @@ class Satellite(SpaceEntity):
     def receive_signal(self, packet):
         if isinstance(packet, RelayPacket):
             print(f"Unwrapping and forwarding to {packet.data.receiver}")
+            attempt_transmission(packet)
         else:
-            print(f"[{self.name}] Received: {packet.data}")
+            print(f"Final destination reached: {packet.data}")
 
 
 class RelayPacket(Packet):
