@@ -1,5 +1,5 @@
-from SpaceNetwork.errors import BrokenConnectionError
-from SpaceNetwork.functions import attempt_transmission
+from SpaceNetwork.errors import BrokenConnectionError, SecurityBreachError
+from SpaceNetwork.functions import attempt_transmission, decrypt_data, crypt
 from SpaceNetwork.space_network_lib import SpaceEntity, Packet
 
 
@@ -32,3 +32,16 @@ class RelayPacket(Packet):
 
     def __repr__(self):
         return f"RelayPacket(Relaying [{self.data}] to {self.receiver} from {self.sender})"
+
+class EncryptedPacket(Packet):
+    def __init__(self, packet, key):
+        super().__init__(packet.data, packet.sender, packet.receiver)
+        self.data = crypt(packet.data, key)
+        self.key = key
+
+    def decrypt(self, key):
+        if key != self.key:
+            raise SecurityBreachError
+        else:
+            return decrypt_data(self.data, key)
+

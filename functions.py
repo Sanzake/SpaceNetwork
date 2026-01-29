@@ -58,3 +58,29 @@ def relay_wrapper(packet, lst_sat):
         packet = RelayPacket(packet, lst_sat[1], lst_sat[0])
         del lst_sat[0]
         relay_wrapper(packet, lst_sat)
+
+def crypt(data, key):
+    result = ""
+
+    for i in range(len(data)):
+        char = ord(data[i])
+        if isinstance(key, str):
+            key_code = ord(key[i % len(key)])
+        else:
+            key_code = key
+        result += f"{char ^ key_code:02x}"
+    return result
+
+def decrypt_data(data, key):
+    result = ""
+
+    for i in range(0, len(data), 2):
+        char = int(data[i:i + 2], 16)
+
+        if isinstance(key, str):
+            key_index = (i // 2) % len(key)
+            key_code = ord(key[key_index % len(key)])
+        else:
+            key_code = key
+        result += chr(char ^ key_code)
+    return result
