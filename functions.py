@@ -4,7 +4,7 @@ from SpaceNetwork.errors import BrokenConnectionError
 from SpaceNetwork.space_network_lib import TemporalInterferenceError, DataCorruptedError, LinkTerminatedError, \
     OutOfRangeError, SpaceNetwork, Packet
 
-network = SpaceNetwork(level=6)
+network = SpaceNetwork(level=7)
 
 
 def attempt_transmission(packet):
@@ -30,6 +30,8 @@ def attempt_transmission(packet):
 
 
 def smart_send_packet(lst_space_entity, packet):
+    from SpaceNetwork.classes import EncryptedPacket
+
     sender = packet.sender
     receiver = packet.receiver
 
@@ -43,8 +45,10 @@ def smart_send_packet(lst_space_entity, packet):
 
     srt_lst_se = srt_lst_se[sender_i:receiver_i + 1]
     srt_lst_se.reverse()
-
-    f_pac = Packet(packet.data, srt_lst_se[1], srt_lst_se[0])
+    if isinstance(packet, EncryptedPacket):
+        f_pac = EncryptedPacket(packet.data, srt_lst_se[1], srt_lst_se[0], packet.key, to_encrypt=False)
+    else:
+        f_pac = Packet(packet.data, srt_lst_se[1], srt_lst_se[0])
     del srt_lst_se[0]
     return relay_wrapper(f_pac, srt_lst_se)
 
@@ -59,7 +63,10 @@ def relay_wrapper(packet, lst_sat):
         del lst_sat[0]
         relay_wrapper(packet, lst_sat)
 
+
 def crypt(data, key):
+    if key is None:
+        return data
     result = ""
 
     for i in range(len(data)):
@@ -70,6 +77,7 @@ def crypt(data, key):
             key_code = key
         result += f"{char ^ key_code:02x}"
     return result
+
 
 def decrypt_data(data, key):
     result = ""
